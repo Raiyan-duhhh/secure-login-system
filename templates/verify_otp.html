@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}Verify OTP — SecureAuth{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center" style="min-height: 70vh;">
+    <div class="col-md-5 col-lg-4">
+        <div class="card-dark p-4 p-md-5 text-center">
+            <div class="mb-4">
+                <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
+                     style="width: 80px; height: 80px; background: rgba(0, 206, 201, 0.15);">
+                    <i class="fas fa-key fa-2x" style="color: var(--accent);"></i>
+                </div>
+                <h3 class="fw-bold">OTP Verification</h3>
+                <p style="color: var(--text-muted);">
+                    Enter the 6-digit code to verify your identity
+                </p>
+            </div>
+
+            <form method="POST" action="{{ url_for('verify_otp_page') }}">
+                <div class="mb-4">
+                    <input type="text" name="otp" class="form-control form-control-dark text-center" 
+                           placeholder="● ● ● ● ● ●" required maxlength="6" pattern="[0-9]{6}"
+                           style="font-size: 1.8rem; letter-spacing: 12px; font-weight: 700; padding: 15px;"
+                           autocomplete="one-time-code" autofocus>
+                </div>
+
+                <button type="submit" class="btn btn-accent w-100 mb-3">
+                    <i class="fas fa-check-circle me-2"></i> Verify OTP
+                </button>
+            </form>
+
+            <div class="mt-3">
+                <small style="color: var(--text-muted);">
+                    <i class="fas fa-clock me-1"></i> 
+                    OTP expires in <strong style="color: var(--warning);">2 minutes</strong>
+                </small>
+            </div>
+
+            <div class="mt-4 p-3" style="background: var(--bg-card2); border-radius: 10px;">
+                <small style="color: var(--text-muted);">
+                    <i class="fas fa-info-circle me-1" style="color: var(--accent);"></i>
+                    <strong>Demo Mode:</strong> The OTP is shown in the flash message above. 
+                    In production, this would be sent via email or SMS.
+                </small>
+            </div>
+
+            <div class="mt-3">
+                <a href="{{ url_for('login') }}" style="color: var(--text-muted); text-decoration: none;">
+                    <i class="fas fa-arrow-left me-1"></i> Back to Login
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

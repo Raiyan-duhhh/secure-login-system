@@ -1,0 +1,186 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — SecureAuth{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="fw-bold">
+            <i class="fas fa-tachometer-alt me-2" style="color: var(--accent);"></i>
+            Dashboard
+        </h2>
+        <p style="color: var(--text-muted);">Welcome, <strong style="color: var(--accent);">{{ user['username'] }}</strong></p>
+    </div>
+</div>
+
+<!-- User Info Cards -->
+<div class="row g-4 mb-5">
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="d-flex align-items-center gap-3">
+                <div class="rounded-circle d-flex align-items-center justify-content-center"
+                     style="width: 50px; height: 50px; background: rgba(108, 92, 231, 0.2); flex-shrink: 0;">
+                    <i class="fas fa-user" style="color: var(--primary);"></i>
+                </div>
+                <div>
+                    <div class="stat-label">Username</div>
+                    <div class="fw-bold">{{ user['username'] }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="d-flex align-items-center gap-3">
+                <div class="rounded-circle d-flex align-items-center justify-content-center"
+                     style="width: 50px; height: 50px; background: rgba(0, 206, 201, 0.2); flex-shrink: 0;">
+                    <i class="fas fa-envelope" style="color: var(--accent);"></i>
+                </div>
+                <div>
+                    <div class="stat-label">Email</div>
+                    <div class="fw-bold">{{ user['email'] }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="d-flex align-items-center gap-3">
+                <div class="rounded-circle d-flex align-items-center justify-content-center"
+                     style="width: 50px; height: 50px; background: rgba(252, 196, 25, 0.2); flex-shrink: 0;">
+                    <i class="fas fa-user-tag" style="color: var(--warning);"></i>
+                </div>
+                <div>
+                    <div class="stat-label">Role</div>
+                    <div class="fw-bold">
+                        <span class="custom-badge badge-{% if user['role'] == 'admin' %}warning{% else %}info{% endif %}">
+                            {{ user['role'] | upper }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Account Details -->
+<div class="row g-4 mb-5">
+    <div class="col-md-6">
+        <div class="card-dark p-4">
+            <h5 class="fw-bold mb-3">
+                <i class="fas fa-id-card me-2" style="color: var(--primary);"></i>Account Details
+            </h5>
+            <table class="table table-borderless mb-0" style="color: var(--text-main);">
+                <tr>
+                    <td style="color: var(--text-muted); width: 40%;"><i class="fas fa-calendar-plus me-2"></i>Registered</td>
+                    <td>{{ user['created_at'] }}</td>
+                </tr>
+                <tr>
+                    <td style="color: var(--text-muted);"><i class="fas fa-clock me-2"></i>Last Login</td>
+                    <td>{{ user['last_login'] or 'First login' }}</td>
+                </tr>
+                <tr>
+                    <td style="color: var(--text-muted);"><i class="fas fa-check-circle me-2"></i>Status</td>
+                    <td>
+                        {% if user['is_active'] %}
+                            <span class="custom-badge badge-success">Active</span>
+                        {% else %}
+                            <span class="custom-badge badge-danger">Inactive</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                <tr>
+                    <td style="color: var(--text-muted);"><i class="fas fa-exclamation-triangle me-2"></i>Failed Attempts</td>
+                    <td>
+                        <span class="custom-badge {% if user['failed_attempts'] > 0 %}badge-warning{% else %}badge-success{% endif %}">
+                            {{ user['failed_attempts'] }}
+                        </span>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="color: var(--text-muted);"><i class="fas fa-network-wired me-2"></i>Current IP</td>
+                    <td>{{ request.remote_addr }}</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card-dark p-4">
+            <h5 class="fw-bold mb-3">
+                <i class="fas fa-shield-halved me-2" style="color: var(--accent);"></i>Security Status
+            </h5>
+            <div class="mb-3 p-3" style="background: var(--bg-card2); border-radius: 10px;">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span style="color: var(--text-muted);">Password Hashing</span>
+                    <span class="custom-badge badge-success"><i class="fas fa-check"></i> PBKDF2-SHA256</span>
+                </div>
+            </div>
+            <div class="mb-3 p-3" style="background: var(--bg-card2); border-radius: 10px;">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span style="color: var(--text-muted);">Two-Factor Auth</span>
+                    <span class="custom-badge badge-success"><i class="fas fa-check"></i> OTP Enabled</span>
+                </div>
+            </div>
+            <div class="mb-3 p-3" style="background: var(--bg-card2); border-radius: 10px;">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span style="color: var(--text-muted);">Brute Force Protection</span>
+                    <span class="custom-badge badge-success"><i class="fas fa-check"></i> Active</span>
+                </div>
+            </div>
+            <div class="p-3" style="background: var(--bg-card2); border-radius: 10px;">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span style="color: var(--text-muted);">Session Timeout</span>
+                    <span class="custom-badge badge-info">30 Minutes</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Login Activity -->
+<div class="row">
+    <div class="col-12">
+        <div class="card-dark p-4">
+            <h5 class="fw-bold mb-3">
+                <i class="fas fa-history me-2" style="color: var(--warning);"></i>Recent Login Activity
+            </h5>
+            {% if logs %}
+            <div class="table-responsive">
+                <table class="table table-dark-custom">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Status</th>
+                            <th>IP Address</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in logs %}
+                        <tr>
+                            <td>{{ log['timestamp'] }}</td>
+                            <td>
+                                {% if log['status'] == 'SUCCESS' %}
+                                    <span class="custom-badge badge-success">{{ log['status'] }}</span>
+                                {% elif log['status'] == 'FAILED' %}
+                                    <span class="custom-badge badge-danger">{{ log['status'] }}</span>
+                                {% elif log['status'] == 'LOCKED' %}
+                                    <span class="custom-badge badge-warning">{{ log['status'] }}</span>
+                                {% else %}
+                                    <span class="custom-badge badge-info">{{ log['status'] }}</span>
+                                {% endif %}
+                            </td>
+                            <td><code>{{ log['ip_address'] }}</code></td>
+                            <td style="color: var(--text-muted);">{{ log['message'] }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-center py-3" style="color: var(--text-muted);">No login activity recorded yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

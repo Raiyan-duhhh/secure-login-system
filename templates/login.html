@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block title %}Login — SecureAuth{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center" style="min-height: 75vh;">
+    <div class="col-md-5 col-lg-4">
+        <div class="card-dark p-4 p-md-5">
+            <div class="text-center mb-4">
+                <i class="fas fa-user-lock fa-3x mb-3" style="color: var(--primary);"></i>
+                <h3 class="fw-bold">Welcome Back</h3>
+                <p style="color: var(--text-muted);">Login to your secure account</p>
+            </div>
+
+            <form method="POST" action="{{ url_for('login') }}" id="loginForm">
+                <div class="mb-3">
+                    <label class="form-label">
+                        <i class="fas fa-user me-1"></i> Username
+                    </label>
+                    <input type="text" name="username" class="form-control form-control-dark" 
+                           placeholder="Enter username" required autocomplete="username">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">
+                        <i class="fas fa-lock me-1"></i> Password
+                    </label>
+                    <div class="position-relative">
+                        <input type="password" name="password" id="password" 
+                               class="form-control form-control-dark" 
+                               placeholder="Enter password" required autocomplete="current-password">
+                        <button type="button" class="btn btn-sm position-absolute top-50 translate-middle-y" 
+                                style="right: 10px; color: var(--text-muted); background: none; border: none;"
+                                onclick="togglePassword()">
+                            <i class="fas fa-eye" id="eyeIcon"></i>
+                        </button>
+                    </div>
+                </div>
+
+                {% if show_captcha and captcha %}
+                <div class="mb-3">
+                    <label class="form-label">
+                        <i class="fas fa-robot me-1"></i> CAPTCHA — Solve this:
+                    </label>
+                    <div class="p-3 mb-2 text-center fw-bold" 
+                         style="background: var(--bg-card2); border-radius: 10px; font-size: 1.3rem; 
+                                color: var(--warning); letter-spacing: 3px; user-select: none;">
+                        {{ captcha }}
+                    </div>
+                    <input type="text" name="captcha" class="form-control form-control-dark" 
+                           placeholder="Enter your answer" required>
+                </div>
+                {% endif %}
+
+                <button type="submit" class="btn btn-primary-custom w-100 mb-3">
+                    <i class="fas fa-sign-in-alt me-2"></i> Login
+                </button>
+            </form>
+
+            <div class="text-center mt-3">
+                <p style="color: var(--text-muted);">
+                    Don't have an account? 
+                    <a href="{{ url_for('register') }}" style="color: var(--accent); text-decoration: none; font-weight: 600;">
+                        Register here
+                    </a>
+                </p>
+            </div>
+
+            <!-- Security Info -->
+            <div class="mt-4 p-3" style="background: var(--bg-card2); border-radius: 10px; border-left: 3px solid var(--primary);">
+                <small style="color: var(--text-muted);">
+                    <i class="fas fa-info-circle me-1" style="color: var(--primary);"></i>
+                    <strong>Security:</strong> {{ 5 }} max login attempts. CAPTCHA activates after {{ 3 }} failures. 
+                    Account locks for 5 minutes after max failures.
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function togglePassword() {
+    const pw = document.getElementById('password');
+    const icon = document.getElementById('eyeIcon');
+    if (pw.type === 'password') {
+        pw.type = 'text';
+        icon.classList.replace('fa-eye', 'fa-eye-slash');
+    } else {
+        pw.type = 'password';
+        icon.classList.replace('fa-eye-slash', 'fa-eye');
+    }
+}
+</script>
+{% endblock %}

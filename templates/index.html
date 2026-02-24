@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% block title %}SecureAuth — Home{% endblock %}
+
+{% block content %}
+<div class="row align-items-center min-vh-75 py-5">
+    <div class="col-lg-6 mb-5 mb-lg-0">
+        <div class="pe-lg-5">
+            <h1 class="display-4 fw-bold mb-4">
+                <span style="color: var(--accent);">Secure</span> Login
+                <br>Demo System
+            </h1>
+            <p class="lead mb-4" style="color: var(--text-muted); line-height: 1.8;">
+                A comprehensive authentication system demonstrating modern cybersecurity practices 
+                including <strong style="color: var(--accent);">password hashing</strong>, 
+                <strong style="color: var(--primary);">OTP verification</strong>, 
+                <strong style="color: var(--warning);">CAPTCHA protection</strong>, and 
+                <strong style="color: var(--danger);">brute-force prevention</strong>.
+            </p>
+            <div class="d-flex gap-3 flex-wrap">
+                <a href="{{ url_for('register') }}" class="btn btn-primary-custom btn-lg">
+                    <i class="fas fa-user-plus me-2"></i> Get Started
+                </a>
+                <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-lg" style="border-radius: 10px;">
+                    <i class="fas fa-sign-in-alt me-2"></i> Login
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card-dark p-4">
+            <h5 class="mb-4 text-center" style="color: var(--accent);">
+                <i class="fas fa-shield-halved me-2"></i>Security Features
+            </h5>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="stat-card text-center">
+                        <i class="fas fa-fingerprint fa-2x mb-2" style="color: var(--primary);"></i>
+                        <h6>Password Hashing</h6>
+                        <small style="color: var(--text-muted);">PBKDF2-SHA256 encryption</small>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="stat-card text-center">
+                        <i class="fas fa-key fa-2x mb-2" style="color: var(--accent);"></i>
+                        <h6>OTP Verification</h6>
+                        <small style="color: var(--text-muted);">Two-factor authentication</small>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="stat-card text-center">
+                        <i class="fas fa-robot fa-2x mb-2" style="color: var(--warning);"></i>
+                        <h6>CAPTCHA</h6>
+                        <small style="color: var(--text-muted);">Bot protection system</small>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="stat-card text-center">
+                        <i class="fas fa-ban fa-2x mb-2" style="color: var(--danger);"></i>
+                        <h6>Brute Force Block</h6>
+                        <small style="color: var(--text-muted);">Account lockout system</small>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="stat-card text-center">
+                        <i class="fas fa-users-cog fa-2x mb-2" style="color: var(--success);"></i>
+                        <h6>Role-Based Access</h6>
+                        <small style="color: var(--text-muted);">Admin & User roles</small>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="stat-card text-center">
+                        <i class="fas fa-clipboard-list fa-2x mb-2" style="color: #e17055;"></i>
+                        <h6>Audit Logging</h6>
+                        <small style="color: var(--text-muted);">Complete login history</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- How It Works -->
+<div class="row mt-5 pt-5">
+    <div class="col-12 text-center mb-5">
+        <h2 class="fw-bold">How It <span style="color: var(--accent);">Works</span></h2>
+        <p style="color: var(--text-muted);">Our multi-layered authentication flow</p>
+    </div>
+    <div class="col-md-3 text-center mb-4">
+        <div class="stat-card h-100">
+            <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+                 style="width: 60px; height: 60px; background: rgba(108, 92, 231, 0.2);">
+                <span class="fw-bold" style="color: var(--primary); font-size: 1.5rem;">1</span>
+            </div>
+            <h6>Register</h6>
+            <small style="color: var(--text-muted);">Create account with strong password</small>
+        </div>
+    </div>
+    <div class="col-md-3 text-center mb-4">
+        <div class="stat-card h-100">
+            <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+                 style="width: 60px; height: 60px; background: rgba(0, 206, 201, 0.2);">
+                <span class="fw-bold" style="color: var(--accent); font-size: 1.5rem;">2</span>
+            </div>
+            <h6>Login</h6>
+            <small style="color: var(--text-muted);">Enter credentials with CAPTCHA</small>
+        </div>
+    </div>
+    <div class="col-md-3 text-center mb-4">
+        <div class="stat-card h-100">
+            <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+                 style="width: 60px; height: 60px; background: rgba(252, 196, 25, 0.2);">
+                <span class="fw-bold" style="color: var(--warning); font-size: 1.5rem;">3</span>
+            </div>
+            <h6>Verify OTP</h6>
+            <small style="color: var(--text-muted);">Two-factor code verification</small>
+        </div>
+    </div>
+    <div class="col-md-3 text-center mb-4">
+        <div class="stat-card h-100">
+            <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+                 style="width: 60px; height: 60px; background: rgba(81, 207, 102, 0.2);">
+                <span class="fw-bold" style="color: var(--success); font-size: 1.5rem;">4</span>
+            </div>
+            <h6>Access Granted</h6>
+            <small style="color: var(--text-muted);">Secure session with role-based access</small>
+        </div>
+    </div>
+</div>
+{% endblock %}

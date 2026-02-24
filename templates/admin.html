@@ -1,0 +1,281 @@
+{% extends 'base.html' %}
+{% block title %}Admin Panel — SecureAuth{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="fw-bold">
+            <i class="fas fa-user-shield me-2" style="color: var(--warning);"></i>
+            Admin Panel
+        </h2>
+        <p style="color: var(--text-muted);">System overview and user management</p>
+    </div>
+</div>
+
+<!-- Stats Overview -->
+<div class="row g-3 mb-5">
+    <div class="col-md-4 col-lg-2">
+        <div class="stat-card text-center">
+            <div class="stat-number" style="color: var(--primary);">{{ stats.total_users }}</div>
+            <div class="stat-label">Total Users</div>
+        </div>
+    </div>
+    <div class="col-md-4 col-lg-2">
+        <div class="stat-card text-center">
+            <div class="stat-number" style="color: var(--success);">{{ stats.active_users }}</div>
+            <div class="stat-label">Active</div>
+        </div>
+    </div>
+    <div class="col-md-4 col-lg-2">
+        <div class="stat-card text-center">
+            <div class="stat-number" style="color: var(--danger);">{{ stats.locked_users }}</div>
+            <div class="stat-label">Locked</div>
+        </div>
+    </div>
+    <div class="col-md-4 col-lg-2">
+        <div class="stat-card text-center">
+            <div class="stat-number" style="color: var(--accent);">{{ stats.total_logins }}</div>
+            <div class="stat-label">Logins</div>
+        </div>
+    </div>
+    <div class="col-md-4 col-lg-2">
+        <div class="stat-card text-center">
+            <div class="stat-number" style="color: var(--warning);">{{ stats.failed_logins }}</div>
+            <div class="stat-label">Failed</div>
+        </div>
+    </div>
+    <div class="col-md-4 col-lg-2">
+        <div class="stat-card text-center">
+            <div class="stat-number" style="color: var(--danger);">{{ stats.recent_attacks }}</div>
+            <div class="stat-label">Threats (1hr)</div>
+        </div>
+    </div>
+</div>
+
+<!-- Tabs -->
+<ul class="nav nav-tabs mb-4" style="border-color: rgba(108, 92, 231, 0.2);">
+    <li class="nav-item">
+        <a class="nav-link active" data-bs-toggle="tab" href="#users-tab"
+           style="color: var(--accent); background: transparent; border-color: var(--primary) var(--primary) transparent;">
+            <i class="fas fa-users me-1"></i> Users
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" data-bs-toggle="tab" href="#logs-tab"
+           style="color: var(--text-muted); background: transparent;">
+            <i class="fas fa-clipboard-list me-1"></i> Login Logs
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" data-bs-toggle="tab" href="#sessions-tab"
+           style="color: var(--text-muted); background: transparent;">
+            <i class="fas fa-desktop me-1"></i> Sessions
+        </a>
+    </li>
+</ul>
+
+<div class="tab-content">
+    <!-- Users Tab -->
+    <div class="tab-pane fade show active" id="users-tab">
+        <div class="card-dark p-4">
+            <div class="table-responsive">
+                <table class="table table-dark-custom">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Username</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Failed</th>
+                            <th>Lock</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in users %}
+                        <tr>
+                            <td>{{ u['id'] }}</td>
+                            <td class="fw-bold">{{ u['username'] }}</td>
+                            <td>{{ u['email'] }}</td>
+                            <td>
+                                <span class="custom-badge badge-{% if u['role'] == 'admin' %}warning{% else %}info{% endif %}">
+                                    {{ u['role'] }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if u['is_active'] %}
+                                    <span class="custom-badge badge-success">Active</span>
+                                {% else %}
+                                    <span class="custom-badge badge-danger">Inactive</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="custom-badge {% if u['failed_attempts'] > 0 %}badge-warning{% else %}badge-success{% endif %}">
+                                    {{ u['failed_attempts'] }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if u['locked_until'] %}
+                                    <span class="custom-badge badge-danger">Locked</span>
+                                {% else %}
+                                    <span style="color: var(--text-muted);">—</span>
+                                {% endif %}
+                            </td>
+                            <td style="font-size: 0.8rem;">{{ u['created_at'] }}</td>
+                            <td>
+                                {% if u['username'] != 'admin' %}
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{{ url_for('toggle_user', user_id=u['id']) }}" 
+                                       class="btn btn-sm {% if u['is_active'] %}btn-outline-warning{% else %}btn-outline-success{% endif %}"
+                                       style="border-radius: 6px; margin-right: 4px;"
+                                       title="{% if u['is_active'] %}Deactivate{% else %}Activate{% endif %}">
+                                        <i class="fas fa-{% if u['is_active'] %}ban{% else %}check{% endif %}"></i>
+                                    </a>
+                                    {% if u['locked_until'] %}
+                                    <a href="{{ url_for('unlock_user', user_id=u['id']) }}" 
+                                       class="btn btn-sm btn-outline-info"
+                                       style="border-radius: 6px; margin-right: 4px;"
+                                       title="Unlock">
+                                        <i class="fas fa-unlock"></i>
+                                    </a>
+                                    {% endif %}
+                                    <a href="{{ url_for('delete_user', user_id=u['id']) }}" 
+                                       class="btn btn-sm btn-outline-danger"
+                                       style="border-radius: 6px;"
+                                       title="Delete"
+                                       onclick="return confirm('Delete user {{ u['username'] }}?')">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </div>
+                                {% else %}
+                                <span style="color: var(--text-muted); font-size: 0.8rem;">Protected</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Logs Tab -->
+    <div class="tab-pane fade" id="logs-tab">
+        <div class="card-dark p-4">
+            <div class="table-responsive">
+                <table class="table table-dark-custom">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Username</th>
+                            <th>IP Address</th>
+                            <th>Status</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in logs %}
+                        <tr>
+                            <td style="font-size: 0.85rem;">{{ log['timestamp'] }}</td>
+                            <td class="fw-bold">{{ log['username'] }}</td>
+                            <td><code>{{ log['ip_address'] }}</code></td>
+                            <td>
+                                {% if log['status'] == 'SUCCESS' %}
+                                    <span class="custom-badge badge-success">{{ log['status'] }}</span>
+                                {% elif log['status'] == 'FAILED' %}
+                                    <span class="custom-badge badge-danger">{{ log['status'] }}</span>
+                                {% elif log['status'] == 'LOCKED' %}
+                                    <span class="custom-badge badge-warning">{{ log['status'] }}</span>
+                                {% elif log['status'] == 'BLOCKED' %}
+                                    <span class="custom-badge badge-danger">{{ log['status'] }}</span>
+                                {% else %}
+                                    <span class="custom-badge badge-info">{{ log['status'] }}</span>
+                                {% endif %}
+                            </td>
+                            <td style="color: var(--text-muted); font-size: 0.85rem;">{{ log['message'] }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sessions Tab -->
+    <div class="tab-pane fade" id="sessions-tab">
+        <div class="card-dark p-4">
+            <div class="table-responsive">
+                <table class="table table-dark-custom">
+                    <thead>
+                        <tr>
+                            <th>User ID</th>
+                            <th>Session Token</th>
+                            <th>IP Address</th>
+                            <th>Login Time</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in sessions %}
+                        <tr>
+                            <td>{{ s['user_id'] }}</td>
+                            <td><code style="font-size: 0.8rem;">{{ s['session_token'][:20] }}...</code></td>
+                            <td><code>{{ s['ip_address'] }}</code></td>
+                            <td style="font-size: 0.85rem;">{{ s['login_time'] }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Security Info Panel -->
+<div class="row mt-5">
+    <div class="col-12">
+        <div class="card-dark p-4">
+            <h5 class="fw-bold mb-3">
+                <i class="fas fa-shield-halved me-2" style="color: var(--accent);"></i>
+                Security Architecture
+            </h5>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="p-3" style="background: var(--bg-card2); border-radius: 10px; border-left: 3px solid var(--primary);">
+                        <h6><i class="fas fa-fingerprint me-2" style="color: var(--primary);"></i>Authentication</h6>
+                        <ul class="small mb-0 ps-3" style="color: var(--text-muted); line-height: 2;">
+                            <li>PBKDF2-SHA256 password hashing</li>
+                            <li>6-digit OTP two-factor auth</li>
+                            <li>Math-based CAPTCHA verification</li>
+                            <li>Secure session management</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-3" style="background: var(--bg-card2); border-radius: 10px; border-left: 3px solid var(--danger);">
+                        <h6><i class="fas fa-ban me-2" style="color: var(--danger);"></i>Brute Force Prevention</h6>
+                        <ul class="small mb-0 ps-3" style="color: var(--text-muted); line-height: 2;">
+                            <li>Max 5 login attempts</li>
+                            <li>5-minute account lockout</li>
+                            <li>CAPTCHA after 3 failures</li>
+                            <li>Progressive security escalation</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-3" style="background: var(--bg-card2); border-radius: 10px; border-left: 3px solid var(--accent);">
+                        <h6><i class="fas fa-users-cog me-2" style="color: var(--accent);"></i>Access Control</h6>
+                        <ul class="small mb-0 ps-3" style="color: var(--text-muted); line-height: 2;">
+                            <li>Role-based access (Admin/User)</li>
+                            <li>Complete audit logging</li>
+                            <li>Session tracking per IP</li>
+                            <li>Admin user management</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
